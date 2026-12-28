@@ -1,0 +1,17 @@
+name: flutter_mobile_security_kit
+description: A lifecycle-aware Flutter lock screen with biometric verification, secure token storage and origin checks for authenticated requests.
+version: 0.1.0
+publish_to: none
+repository: https://github.com/Haroldkess/flutter_mobile_security_kit
+environment:
+  sdk: '>=3.10.0 <4.0.0'
+  flutter: '>=3.38.0'
+dependencies:
+  flutter:
+    sdk: flutter
+  local_auth: ^3.0.2
+  flutter_secure_storage: ^10.0.0
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
