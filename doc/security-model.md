@@ -26,7 +26,7 @@ BearerPolicy checks the exact HTTPS origin. It allows any path there. Keep route
 
 The iOS cover masks inactive windows. It cannot stop screenshots. Android requests FLAG_SECURE on the active window. Test every window and use one shield owner per engine. Remove protected content before explicitly disabling the shield. Device indicators can miss compromised phones or flag legitimate devices. Require server verification of attestation and identity for sensitive operations.
 
-Only accept policy from your authenticated service. Persist the highest revision across restarts where rollback protection is needed. The SDK tracks it in memory only. Client clocks, build numbers and local checks can be manipulated. Apply independent server checks, including tenant permissions, rate limits and expiry. Use short-lived action-bound grants for writes. See the [example server](../server/README.md) for read-only semantics.
+Only accept policy from your authenticated service. Persist the highest revision across restarts where rollback protection is needed. The SDK tracks it in memory only. Client clocks, build numbers and local checks can be manipulated. Apply independent server checks, including tenant permissions, rate limits and expiry. Use short-lived action-bound grants for writes. See the [example server](https://github.com/Haroldkess/flutter_mobile_security_kit/blob/main/server/README.md) for read-only semantics.
 
 ## Validation
 
