@@ -1,6 +1,6 @@
-![Flutter Mobile Security Kit by Harold Osuji](docs/banner.svg)
+![Flutter Mobile Security Kit by Harold Osuji](doc/banner.svg)
 
-[![Flutter checks](https://github.com/Haroldkess/flutter_mobile_security_kit/actions/workflows/checks.yml/badge.svg)](https://github.com/Haroldkess/flutter_mobile_security_kit/actions/workflows/checks.yml) · [Apache 2.0](LICENSE) · [Security model](docs/security-model.md) · [Example](example/lib/main.dart)
+[![Flutter checks](https://github.com/Haroldkess/flutter_mobile_security_kit/actions/workflows/checks.yml/badge.svg)](https://github.com/Haroldkess/flutter_mobile_security_kit/actions/workflows/checks.yml) · [Apache 2.0](LICENSE) · [Security model](doc/security-model.md) · [Example](example/lib/main.dart)
 
 What happens if a user backgrounds a banking app while a biometric prompt is open? A late success callback could put a sensitive screen back on display. This package invalidates the pending attempt when the session locks. A callback from that attempt cannot unlock a new session.
 
@@ -95,6 +95,6 @@ flutter test
 (cd example && flutter test --dart-define=SIMULATE=true)
 ```
 
-See the [platform checklist](example/README.md) before integrating [local_auth](https://pub.dev/packages/local_auth) and [flutter_secure_storage](https://pub.dev/packages/flutter_secure_storage). This is an early reference implementation with [documented limitations](docs/security-model.md). It has not undergone an independent security audit.
+See the [platform checklist](example/README.md) before integrating [local_auth](https://pub.dev/packages/local_auth) and [flutter_secure_storage](https://pub.dev/packages/flutter_secure_storage). This is an early reference implementation with [documented limitations](doc/security-model.md). It has not undergone an independent security audit.
 
 [Report a security issue privately](SECURITY.md) · [Harold Osuji](https://github.com/Haroldkess) · [Portfolio](https://portfolio-ef18c.web.app/)

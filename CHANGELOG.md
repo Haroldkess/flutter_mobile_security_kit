@@ -1,3 +1,11 @@
+## 0.2.0-beta.1
+
+- Add Android window protection, iOS scene privacy and advisory device checks.
+- Add session idle limits, named security profiles, policy expiry and per-action authorization.
+- Add an opt-in mobile HTTPS transport with rotating leaf certificate pins and bounded JSON responses.
+- Update secure storage to 11 and require Android API 24 or iOS 15. Test migrations on existing installations before upgrading.
+- Include release controls in the interactive demo and regression tests for TLS and native storage.
+
 ## 0.1.0
 
 - Add a fixed-duration session gate with lifecycle handling and biometric verification.
