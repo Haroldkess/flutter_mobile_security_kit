@@ -12,11 +12,17 @@ Protect a sensitive Flutter screen, lock it when the app goes into the backgroun
 
 **Beta for Android and iOS.** Requires Dart 3.12+, Flutter 3.44+, Android API 24+ or iOS 15+. Review the security model and test your devices before adopting it. The package has not undergone an independent security audit.
 
+## [Try the interactive demo](https://portfolio-ef18c.web.app/security-kit/)
+
+Unlock a sample invoice, then enable maintenance. The invoice disappears. Restore access and try again. The browser simulates device authentication using fictional data.
+
+Published by [vigortech.org](https://pub.dev/publishers/vigortech.org).
+
 ## Install the beta
 
 ```yaml
 dependencies:
-  flutter_mobile_security_kit: 0.2.0-beta.2
+  flutter_mobile_security_kit: 0.2.0-beta.3
 ```
 
 Run `flutter pub get`. On Android use FlutterFragmentActivity, an AppCompat launch theme and the USE_BIOMETRIC permission. Add INTERNET for network calls and exclude secure preferences from backup. On iOS add NSFaceIDUsageDescription and configure Keychain Sharing for your own app group as needed. Compare the [Android](https://github.com/Haroldkess/flutter_mobile_security_kit/tree/main/example/android/app/src/main) and [iOS](https://github.com/Haroldkess/flutter_mobile_security_kit/tree/main/example/ios/Runner) projects.

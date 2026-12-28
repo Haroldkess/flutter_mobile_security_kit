@@ -1,6 +1,6 @@
 Pod::Spec.new do |s|
   s.name = 'flutter_mobile_security_kit'
-  s.version = '0.2.0-beta.2'
+  s.version = '0.2.0-beta.3'
   s.summary = 'Flutter session security and app switcher privacy.'
   s.homepage = 'https://github.com/Haroldkess/flutter_mobile_security_kit'
   s.license = { :type => 'Apache-2.0', :file => '../LICENSE' }

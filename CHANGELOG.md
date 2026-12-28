@@ -1,3 +1,7 @@
+## 0.2.0-beta.3
+
+- Link the hosted invoice simulation and credit the creator and publisher. No library changes.
+
 ## 0.2.0-beta.2
 
 - Redesign the demo with responsive session controls, policy explanations and a timestamped activity log.
