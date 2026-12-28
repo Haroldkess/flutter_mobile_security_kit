@@ -1,16 +1,14 @@
-# Session lock demo
+# Invoice demo
 
-Run `flutter pub get` and `flutter run` in this directory on an enrolled device. No API keys, payment data or backend are needed. The sample demonstrates the session gate. The vault tests use mock storage.
+Run `flutter pub get` here and `flutter run` on an enrolled phone. All invoice data and API credentials are synthetic. No network account is needed. The mobile demo uses device protection and biometrics. The Chrome simulation uses `flutter run -d chrome --dart-define=SIMULATE=true` and supplies a successful fake verifier. Never ship this mode.
 
-- Android uses [FlutterFragmentActivity](android/app/src/main/kotlin/com/example/security_kit_example/MainActivity.kt), [USE_BIOMETRIC and disabled app backup](android/app/src/main/AndroidManifest.xml), and an [AppCompat launch theme](android/app/src/main/res/values/styles.xml).
-- iOS declares the [Face ID usage description](ios/Runner/Info.plist). Configure your own signing team and unique bundle identifier when installing on a physical phone. Review Keychain permissions before using the vault.
-- Chrome runs a labeled simulation. The same test mode can be enabled with `--dart-define=SIMULATE=true` for UI tests. Do not use that setting in production.
+## Device checklist
 
-## Manual device test
+1. Confirm the invoice starts locked. Cancel authentication, then retry. Check permission denial and no enrollment separately.
+2. Unlock and verify the invoice disappears after 15 seconds idle or 45 seconds with activity. Background the app during a prompt and while reading.
+3. Toggle maintenance, minimum build and invoice availability. Check each denial, restore the setting and authenticate again.
+4. Inspect Android capture protection and the iOS app-switcher cover. Repeat through rotation, suspend, resume and process restart.
+5. On a test Android device run `flutter test integration_test/native_test.dart` to exercise the native bridge and vault. iOS simulators deliberately report unknown device risk.
+6. Test a signed release with real provider credentials in staging, including rejection, expiry, account switching and certificate rotation.
 
-1. Launch with no enrolled biometric. The invoice should stay hidden.
-2. Enroll a biometric and cancel the prompt. Confirm that another attempt is possible.
-3. Complete the prompt. Check that the invoice disappears after 15 seconds.
-4. Unlock again, background the app and return. Confirm that a new check is required.
-5. Background the app during a prompt. A late success must not reopen the invoice.
-6. Repeat with the system in dark mode and with accessibility text enlargement.
+For widget tests run `flutter test --dart-define=SIMULATE=true`.

@@ -1,100 +1,86 @@
-![Flutter Mobile Security Kit by Harold Osuji](doc/banner.svg)
+![Flutter Mobile Security Kit by Harold Osuji](https://raw.githubusercontent.com/Haroldkess/flutter_mobile_security_kit/main/doc/banner.svg)
 
-[![Flutter checks](https://github.com/Haroldkess/flutter_mobile_security_kit/actions/workflows/checks.yml/badge.svg)](https://github.com/Haroldkess/flutter_mobile_security_kit/actions/workflows/checks.yml) · [Apache 2.0](LICENSE) · [Security model](doc/security-model.md) · [Example](example/lib/main.dart)
+# Flutter Mobile Security Kit
 
-What happens if a user backgrounds a banking app while a biometric prompt is open? A late success callback could put a sensitive screen back on display. This package invalidates the pending attempt when the session locks. A callback from that attempt cannot unlock a new session.
+[Checks](https://github.com/Haroldkess/flutter_mobile_security_kit/actions/workflows/checks.yml) · [Example](https://github.com/Haroldkess/flutter_mobile_security_kit/tree/main/example) · [Security model](https://github.com/Haroldkess/flutter_mobile_security_kit/blob/main/doc/security-model.md) · [Apache 2.0](https://github.com/Haroldkess/flutter_mobile_security_kit/blob/main/LICENSE)
 
-## Try the demo
+Protect a sensitive Flutter screen, lock it when the app goes into the background and check permissions again before sending a request. If a biometric prompt finishes after logout, its result cannot reopen the session.
 
-The demo protects a fictional invoice. On an enrolled Android or iOS device, unlock it, background the app and return. It should ask again. Stay in the foreground and the demo locks after 15 seconds.
+**Beta for Android and iOS.** Requires Dart 3.12+, Flutter 3.44+, Android API 24+ or iOS 15+. Review the security model and test your devices before adopting it. The package has not undergone an independent security audit.
 
-```sh
-git clone https://github.com/Haroldkess/flutter_mobile_security_kit.git
-cd flutter_mobile_security_kit/example
-flutter pub get
-flutter run
-```
-
-For a **simulation** with no device authentication, run `flutter run -d chrome`. The browser demo contains only sample data. Never ship the simulation verifier in a real app.
-
-## Add the package
-
-The initial version is distributed through GitHub. Add the following to your app’s pubspec and run `flutter pub get`.
+## Install from GitHub
 
 ```yaml
 dependencies:
   flutter_mobile_security_kit:
     git:
       url: https://github.com/Haroldkess/flutter_mobile_security_kit.git
-      ref: v0.1.0
+      ref: v0.2.0-beta.1
 ```
 
-### Protect a screen
+Run `flutter pub get`. On Android use FlutterFragmentActivity, an AppCompat launch theme and the USE_BIOMETRIC permission. Add INTERNET for network calls and exclude secure preferences from backup. On iOS add NSFaceIDUsageDescription and configure Keychain Sharing for your own app group as needed. Compare the [Android](https://github.com/Haroldkess/flutter_mobile_security_kit/tree/main/example/android/app/src/main) and [iOS](https://github.com/Haroldkess/flutter_mobile_security_kit/tree/main/example/ios/Runner) projects.
 
-Import `package:flutter_mobile_security_kit/flutter_mobile_security_kit.dart`. Create the controller once in your widget state and dispose it when that state is removed.
+## Protect a screen
+
+Create one kit per signed-in account after Flutter binding initialization. Pass a trusted release policy, your installed build number and a token provider.
 
 ```dart
-late final session = SessionLock(
-  lifetime: const Duration(minutes: 2),
-  verify: () => verifyBiometrics(reason: 'View your account'),
-);
+import 'package:flutter_mobile_security_kit/flutter_mobile_security_kit.dart';
 
-@override
-Widget build(BuildContext context) => SessionGate(
-  session: session,
-  locked: (_) => Center(
-    child: FilledButton(
-      onPressed: session.verifying || !session.active ? null : session.unlock,
-      child: const Text('Unlock'),
-    ),
-  ),
-  content: (_) => const Text('Protected account view'),
-);
-
-@override
-void dispose() {
-  session.dispose();
-  super.dispose();
+SecurityKit createKit(ReleasePolicy policy, int build, TokenVault vault) {
+  return SecurityKit(
+    profile: SecurityProfile.standard,
+    build: build,
+    policy: policy,
+    api: BearerPolicy(Uri.parse('https://api.example.com')),
+    readToken: vault.read,
+    verify: () => verifyBiometrics(reason: 'View this invoice'),
+  );
 }
 ```
 
-Wrap the full protected navigation subtree. The gate removes it on inactivity, so keep any state you need to retain outside the screen. Call `session.lock()` explicitly on logout.
+Use `SessionGate(session: kit.session, locked: buildUnlock, content: buildInvoice)` with two widget builders. Call `await kit.unlock()` from a button after the first frame. Handle a false result by keeping the gate closed. Choose `verifyDeviceOwner` to allow OS credential fallback. For keyboard-only interaction, call `kit.session.interaction()` on genuine activity. Call `kit.session.lock()` at logout, clear the account's vault, revoke access on your backend and dispose the kit.
 
-### Check the destination before reading a token
+| Profile | Maximum / idle time | Unknown device | App Check and second factor |
+| --- | --- | --- | --- |
+| Standard | 10 min / 3 min | Allowed | Optional |
+| Fintech | 2 min / 45 s | Blocked | Required |
+| Enterprise | 15 min / 5 min | Blocked | Required |
+
+All three enable Android window protection or an iOS app-switcher cover and block detected risk. The names describe defaults and imply no compliance certification. Inspect `kit.configuration` and subscribe to `kit.events` for local diagnostics.
+
+## Protect an API call
+
+Import `package:flutter_mobile_security_kit/pinned_transport.dart` on mobile. Configure `PinnedTransport(api: api, pins: {currentPin, backupPin})` using the same BearerPolicy. Fetch the initial policy with `await transport.fetchPolicy(origin.resolve('/policy'))`. Apply newer revisions with `kit.update(next)`. Each update locks the session. Handle maintenance, disabled actions, minimum builds and expired policy before prompting.
 
 ```dart
-final vault = TokenVault(key: 'account.current.access');
-final api = BearerPolicy(Uri.parse('https://api.example.com'));
-final target = Uri.parse('https://api.example.com/orders');
-
-await vault.save(accessToken); // A short-lived user token from your server.
-final headers = await api.headers(target, vault.read);
-// Use headers only with target. Disable automatic redirects on your client.
-await vault.clear(); // On sign-out.
+final result = await transport.send(
+  origin.resolve('/invoice'),
+  kit: kit,
+  feature: 'invoice',
+);
 ```
 
-The origin check compares the HTTPS host and effective port before calling the token reader. It does not send requests. Storage and the session gate are independent. Check authorization on the server for every protected operation.
+The transport checks normal TLS trust and a base64 SHA-256 digest of the entire DER leaf certificate on the connection used for the request. Deploy a backup pin before certificate renewal. Redirects are disabled. A pin mismatch, timeout, non-success status or invalid JSON fails the call. Discard results if the account changes. Using `kit.authorize` directly leaves TLS and redirect handling to your HTTP client.
 
-## Explore the implementation
+## Connect identity services
 
-| Component | Behavior |
-| --- | --- |
-| [SessionLock and SessionGate](lib/src/session.dart) | Start locked, reject concurrent prompts, mask on inactivity and lock in the background. |
-| [TokenVault and BearerPolicy](lib/src/tokens.dart) | Store one token per key, reject malformed bearer values and check HTTPS origins. |
-| [Regression tests](test/flutter_mobile_security_kit_test.dart) | Exercise expiry, cancellation, late callbacks, account isolation and lookalike hosts. |
+For the stricter profiles provide `appCheckToken` and `secondFactorGrant` callbacks. The host owns sign-in, enrollment and recovery. With [Firebase App Check](https://firebase.google.com/docs/app-check/flutter/default-providers), register the mobile apps, activate Play Integrity and App Attest in your host, then pass `() => FirebaseAppCheck.instance.getToken()`. Supply your signed-in user's ID token through `readToken`. Never include Admin credentials in Flutter.
 
-## Development
+The [reference server](https://github.com/Haroldkess/flutter_mobile_security_kit/tree/main/server) checks a recent MFA sign-in for a read-only invoice. Its second-factor callback should return a fresh Firebase ID token following MFA. For mutations, issue a single-use grant bound to the exact operation and verify it server-side. The client cannot prove permissions independently.
 
-Use a current Flutter stable SDK. The package targets Dart 3.10+ and Flutter 3.38+. Resolve the example dependencies separately if your SDK requires it.
+## Try it locally
 
 ```sh
+git clone https://github.com/Haroldkess/flutter_mobile_security_kit.git
+cd flutter_mobile_security_kit
 flutter pub get
-(cd example && flutter pub get)
-flutter analyze
 flutter test
-(cd example && flutter test --dart-define=SIMULATE=true)
+cd example
+flutter pub get
+flutter run -d chrome --dart-define=SIMULATE=true
 ```
 
-See the [platform checklist](example/README.md) before integrating [local_auth](https://pub.dev/packages/local_auth) and [flutter_secure_storage](https://pub.dev/packages/flutter_secure_storage). This is an early reference implementation with [documented limitations](doc/security-model.md). It has not undergone an independent security audit.
+The browser demo simulates native controls. Use a physical enrolled phone without the simulation flag to exercise real prompts. See the [device checklist](https://github.com/Haroldkess/flutter_mobile_security_kit/blob/main/example/README.md) and [private reporting instructions](https://github.com/Haroldkess/flutter_mobile_security_kit/blob/main/SECURITY.md).
 
-[Report a security issue privately](SECURITY.md) · [Harold Osuji](https://github.com/Haroldkess) · [Portfolio](https://portfolio-ef18c.web.app/)
+Maintained by [Harold Osuji](https://github.com/Haroldkess).

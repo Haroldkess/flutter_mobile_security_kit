@@ -20,8 +20,14 @@ A pending verifier must settle before a second check can start. A verifier that 
 
 Use separate keys per account. On logout, lock first, stop outstanding requests and writes, clear storage, then revoke the server session. Handle storage errors explicitly. The vault does not automatically erase data on a UI lock. A header map already returned to a caller remains usable until discarded. Never log it. Never ship payment provider secrets in an app bundle.
 
-The policy expects an absolute HTTPS URI. It does not constrain paths, perform certificate pinning, inspect DNS, handle redirects, or enforce token expiry. Use the exact validated URI, reject redirects or revalidate every hop, and use normal TLS verification.
+## Boundaries
 
-## What to validate before release
+BearerPolicy checks the exact HTTPS origin. It allows any path there. Keep routes under application control. PinnedTransport adds leaf pinning on the same socket before requesting credentials. A timeout cannot retract bytes already sent. Never retry mutations without server-side idempotency. Pin rotation needs an overlap period and a recovery plan.
 
-Exercise the device matrix in the [example guide](../example/README.md). Review device backup behavior, secure storage options and platform entitlements. Test sign-out during I/O, device enrollment changes, offline operation, account switching and API rejection. No device integrity, jailbreak detection, remote attestation or server-side authorization is included.
+The iOS cover masks inactive windows. It cannot stop screenshots. Android requests FLAG_SECURE on the active window. Test every window and use one shield owner per engine. Remove protected content before explicitly disabling the shield. Device indicators can miss compromised phones or flag legitimate devices. Require server verification of attestation and identity for sensitive operations.
+
+Only accept policy from your authenticated service. Persist the highest revision across restarts where rollback protection is needed. The SDK tracks it in memory only. Client clocks, build numbers and local checks can be manipulated. Apply independent server checks, including tenant permissions, rate limits and expiry. Use short-lived action-bound grants for writes. See the [example server](../server/README.md) for read-only semantics.
+
+## Validation
+
+Use the [device checklist](../example/README.md) on each supported OS. Test device backups, keychain access groups, credential revocation and recovery before production use.

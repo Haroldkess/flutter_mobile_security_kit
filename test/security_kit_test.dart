@@ -117,6 +117,7 @@ void main() {
       expect(await kit.unlock(), true);
       final result = await kit.authorize(base, feature: 'balance');
       expect(result, {
+        'X-Client-Build': '5',
         'Authorization': 'Bearer user-token',
         'X-Firebase-AppCheck': 'app-proof',
         'X-Step-Up-Grant': 'grant-balance',
@@ -301,4 +302,15 @@ void main() {
       );
     },
   );
+  test('new device risk closes an already open session', () async {
+    var risk = DeviceRisk.notDetected;
+    final kit = make(inspect: () async => risk);
+    expect(await kit.unlock(), isTrue);
+    risk = DeviceRisk.detected;
+    await expectLater(
+      kit.authorize(base, feature: 'balance'),
+      throwsStateError,
+    );
+    expect(kit.session.unlocked, isFalse);
+  });
 }

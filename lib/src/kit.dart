@@ -104,7 +104,6 @@ class SecurityKit {
         profile.requireSecondFactor && secondFactorGrant == null) {
       throw ArgumentError('Missing required provider or invalid build.');
     }
-    _scheduleExpiry();
     session = SessionLock(
       lifetime: profile.lifetime,
       idleTimeout: profile.idle,
@@ -126,6 +125,7 @@ class SecurityKit {
         }
       },
     );
+    _scheduleExpiry();
   }
 
   /// Active security controls.
@@ -184,7 +184,6 @@ class SecurityKit {
       throw StateError('Stale policy or closed kit.');
     }
     _policy = next;
-    _scheduleExpiry();
     session.lock();
     _emit(SecurityEvent.policyChanged);
   }
@@ -209,6 +208,7 @@ class SecurityKit {
     final result = await inspect();
     if (result == DeviceRisk.detected ||
         result == DeviceRisk.unknown && profile.requireKnownDevice) {
+      if (session.unlocked) session.lock();
       _emit(SecurityEvent.deviceBlocked);
       throw StateError('Device policy denied access.');
     }
@@ -234,7 +234,7 @@ class SecurityKit {
       guard();
       await _device();
       guard();
-      final headers = <String, String>{};
+      final headers = <String, String>{'X-Client-Build': build.toString()};
       if (appCheckToken != null) {
         headers['X-Firebase-AppCheck'] = validatedToken(await appCheckToken!());
         guard();

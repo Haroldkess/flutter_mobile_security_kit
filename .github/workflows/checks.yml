@@ -7,6 +7,7 @@ permissions:
   contents: read
 jobs:
   test:
+    # Package, example and reference service
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -22,6 +23,12 @@ jobs:
         working-directory: example
       - run: dart format --output=none --set-exit-if-changed lib test example/lib example/test
       - run: flutter analyze
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts && npm test
+        working-directory: server
+      - run: dart pub publish --dry-run
       - run: flutter test
       - run: flutter test --dart-define=SIMULATE=true
         working-directory: example
