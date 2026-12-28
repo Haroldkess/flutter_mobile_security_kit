@@ -1,3 +1,8 @@
+## 0.2.0-beta.2
+
+- Redesign the demo with responsive session controls, policy explanations and a timestamped activity log.
+- Test invoice privacy and policy reset at four screen sizes. The security library is unchanged from beta.1.
+
 ## 0.2.0-beta.1
 
 - Add Android window protection, iOS scene privacy and advisory device checks.

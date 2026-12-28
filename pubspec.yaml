@@ -1,6 +1,6 @@
 name: flutter_mobile_security_kit
 description: Flutter session locking, biometric authentication, secure storage, screen privacy, certificate pinning and release policies for Android and iOS.
-version: 0.2.0-beta.1
+version: 0.2.0-beta.2
 repository: https://github.com/Haroldkess/flutter_mobile_security_kit
 issue_tracker: https://github.com/Haroldkess/flutter_mobile_security_kit/issues
 topics:
