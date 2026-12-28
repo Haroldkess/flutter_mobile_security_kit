@@ -2,7 +2,11 @@
 
 # Flutter Mobile Security Kit
 
-[Checks](https://github.com/Haroldkess/flutter_mobile_security_kit/actions/workflows/checks.yml) · [Example](https://github.com/Haroldkess/flutter_mobile_security_kit/tree/main/example) · [Security model](https://github.com/Haroldkess/flutter_mobile_security_kit/blob/main/doc/security-model.md) · [Apache 2.0](https://github.com/Haroldkess/flutter_mobile_security_kit/blob/main/LICENSE)
+**Created and maintained by [Harold Osuji](https://github.com/Haroldkess)**
+
+Senior Mobile Engineer specialising in mobile security and AI systems. Founder of [VigorTech](https://vigortech.org/).
+
+[Portfolio](https://portfolio-ef18c.web.app/) · [pub.dev](https://pub.dev/packages/flutter_mobile_security_kit) · [Checks](https://github.com/Haroldkess/flutter_mobile_security_kit/actions/workflows/checks.yml) · [Example](https://github.com/Haroldkess/flutter_mobile_security_kit/tree/main/example) · [Security model](https://github.com/Haroldkess/flutter_mobile_security_kit/blob/main/doc/security-model.md) · [Apache 2.0](https://github.com/Haroldkess/flutter_mobile_security_kit/blob/main/LICENSE)
 
 Protect a sensitive Flutter screen, lock it when the app goes into the background and check permissions again before sending a request. If a biometric prompt finishes after logout, its result cannot reopen the session.
 
@@ -79,5 +83,3 @@ flutter run -d chrome --dart-define=SIMULATE=true
 ```
 
 The browser demo simulates native controls. Use a physical enrolled phone without the simulation flag to exercise real prompts. See the [device checklist](https://github.com/Haroldkess/flutter_mobile_security_kit/blob/main/example/README.md) and [private reporting instructions](https://github.com/Haroldkess/flutter_mobile_security_kit/blob/main/SECURITY.md).
-
-Maintained by [Harold Osuji](https://github.com/Haroldkess).
